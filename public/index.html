@@ -33,7 +33,7 @@ details[open]>summary:after{transform:rotate(225deg);margin-bottom:-3px}
 table{border-collapse:collapse;width:100%;text-align:right;font-size:14px}
 th,td{padding:6px 9px;border-bottom:1px solid var(--line)}th{background:#e6eff2}th:first-child,td:first-child{text-align:left}
 #fold,#reset{font-weight:650;color:var(--accent);text-decoration:underline;text-underline-offset:4px;padding:6px}
-.filters{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:10px}
+.filters{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
 .search{position:relative;display:block;min-width:0}.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}#find{padding-left:36px}
 #metric{font-weight:650;background-color:#edf7f5;border-color:#9bcac3;color:#075c53}
 .context{justify-content:space-between;font-size:14px;color:#29605f;gap:4px;margin:9px 0}
@@ -300,8 +300,7 @@ html[lang=ja] .tag{white-space:normal}
 /* Keep only the two disclosure headers compact. */
 #method{margin:10px 0;border-radius:8px}
 .filters{align-items:start}
-#rankOptions{grid-column:3/-1;align-self:center;min-width:0;margin:0;border-radius:8px;container-type:inline-size}
-#rankOptions[open]{align-self:start}
+#rankOptions{grid-column:1/-1;min-width:0;margin:0;border-radius:8px;container-type:inline-size}
 #method>summary,#rankOptions>summary{gap:8px;min-height:30px;padding:5px 11px;font-size:13px;line-height:1.4}
 #method>summary:after,#rankOptions>summary:after{width:6px;height:6px;flex-shrink:0}
 #rankOptions>summary>span:first-child{margin-right:auto}
@@ -317,7 +316,6 @@ html[lang=ja] .tag{white-space:normal}
 .rankInputs select{min-width:0;width:100%}
 @media(max-width:740px){
  #method{margin:7px 0}
- #rankOptions{grid-column:1/-1}
  #method>summary,#rankOptions>summary{min-height:28px;font-size:12px;padding:4px 10px}
  .filters{row-gap:6px}
  .context{margin-block:4px}
@@ -400,8 +398,6 @@ html[lang=ja] .tag{white-space:normal}
 </header>
 <section aria-label="榜單設定">
  <div class="filters">
- <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><input id="find" type="search" placeholder="姓名或世界排名" aria-label="搜尋棋手姓名或世界排名"></label>
- <select id="club" aria-label="棋院歸屬"><option value="all">全部棋院</option><option value="cn">中國</option><option value="kr">韓國</option><option value="jp">全日本</option><option value="nihon">日本（日本棋院）</option><option value="kansai">日本（關西棋院）</option><option value="tw">台灣（海峰棋院）</option></select>
  <details id="rankOptions" class="method">
  <summary><span>排名指標與合格門檻</span><span id="rankChoice"></span></summary>
  <div class="rankInputs">
@@ -409,6 +405,8 @@ html[lang=ja] .tag{white-space:normal}
  <select id="cut" aria-label="合格對手下限"><option value="0">不限合格人數</option><option value="10">合格至少 10 人</option><option value="20" selected>合格至少 20 人</option><option value="30">合格至少 30 人</option><option value="40">合格至少 40 人</option><option value="50">合格至少 50 人</option><option value="60">合格至少 60 人</option></select>
  </div>
  </details>
+ <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><input id="find" type="search" placeholder="姓名或世界排名" aria-label="搜尋棋手姓名或世界排名"></label>
+ <select id="club" aria-label="棋院歸屬"><option value="all">全部棋院</option><option value="cn">中國</option><option value="kr">韓國</option><option value="jp">全日本</option><option value="nihon">日本（日本棋院）</option><option value="kansai">日本（關西棋院）</option><option value="tw">台灣（海峰棋院）</option></select>
  </div>
  <div class="context"><strong id="count" role="status"></strong><select id="dir" aria-label="名次升降比較方向"><option value="forward">時代榜 → Go Ratings</option><option value="reverse">Go Ratings → 時代榜</option><option value="off">隱藏升降</option></select></div>
  <p id="notice" hidden></p>
