@@ -249,7 +249,12 @@ html[lang=ja] .tag{white-space:normal}
 #periodSelect select{font-size:14px;font-weight:650;color:#135760;border-color:#bfcece;min-width:0;line-height:1.35;height:39px;padding-left:11px;flex:1 1 118px;max-width:222px}
 #historyRow.past #periodSelect select{border-color:#b79a66;color:#754415;background-color:#fffbf0}
 #historyMeta{text-align:right;flex:0 0 auto;color:#47626d;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
-#historyMeta strong,#historyMeta time{display:block}
+#historyMeta time{display:block}
+#editionStamp{display:flex;align-items:center;justify-content:flex-end;gap:.4em;white-space:nowrap}
+#sourceCredit{display:inline-flex;align-items:center;gap:.15em;color:var(--accent);position:relative;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+#sourceCredit::before{content:"";position:absolute;inset:-4px -2px}
+#sourceCredit svg{width:.9em;height:.9em}
+#sourceCredit:hover{color:#104f64}
 #historyMeta strong{font-weight:650;color:#214654}
 #stampInfo{font-size:12px}
 #historyRow.past #editionStamp{color:#895020}
@@ -306,7 +311,7 @@ html[lang=ja] .tag{white-space:normal}
  <div class="pageTitle"><div class="titleRow"><h1><span class="epoch">AI 時代</span>圍棋百強對戰優劣榜</h1><button id="gate" class="square" aria-label="開發者入口" title="開發者入口" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2"/></svg></button></div><div class="langRow"><p class="period"><span>本期</span> <time id="periodRange"></time></p><label class="localeBox"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.3" ry="9.4"/><path d="M3 9h18M3 15h18"/></svg><select id="locale" aria-label="Language / 語言 / 言語 / 언어"><option lang="zh-Hant" value="zh-Hant-TW">繁體中文</option><option lang="zh-Hans" value="zh-Hans">简体中文</option><option lang="en" value="en">English</option><option lang="ja" value="ja">日本語</option><option lang="ko" value="ko">한국어</option></select></label></div></div></div>
  <div id="historyRow">
   <div id="periodSelect"><select id="edition"></select><select id="month" hidden></select></div>
-  <div id="historyMeta" aria-live="polite"><strong id="editionStamp"></strong><time id="stampInfo"></time></div>
+  <div id="historyMeta" aria-live="polite"><strong id="editionStamp"><span id="sourceLabel">來源</span> <a id="sourceCredit" href="https://www.goratings.org/zh/" target="_blank" rel="noopener noreferrer">Go Ratings<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10L10 2M3 2h7v7"/></svg></a> <time id="sourceDate"></time></strong><time id="stampInfo"></time></div>
  </div>
  <div id="pending" hidden></div><div id="editionStatus" role="alert" hidden></div>
  <details id="method" class="method"><summary>統計範圍、算法、解讀與統計盲點</summary>
@@ -647,7 +652,12 @@ function editionUI(){
  $('month').setAttribute('aria-label',langText('每月小期','每月小期','Month','月次版','월별 순위'));
  const live=current==='latest';
  $('historyRow').classList.toggle('past',!live);
- $('editionStamp').textContent=srcPrefix()+' '+dateText(info.end);
+ $('sourceLabel').textContent=langText('來源','来源','Source','出典','출처');
+ const credit=$('sourceCredit');
+ credit.hreflang=codePaths[locale];
+ credit.setAttribute('aria-label',langText('Go Ratings 榜單（另開分頁）','Go Ratings 榜单（在新标签页打开）','Go Ratings rankings (opens in a new tab)','Go Ratings ランキング（新しいタブで開く）','Go Ratings 순위 (새 탭에서 열기)'));
+ $('sourceDate').dateTime=info.end;
+ $('sourceDate').textContent=dateText(info.end);
  $('stampInfo').textContent=(live?langText('最後更新','最后更新','Last updated','最終更新','최근 갱신'):langText('封存','存档','Archived','保存日時','저장'))+' '+stampText(live?info.updated:(isMonth?shelf.months[current].saved:shelf.origin.saved))+' · UTC+8';
  $('checkedInfo').textContent=langText('最近核對','最近核对','Last checked','最終確認','마지막 확인')+' '+stampText(shelf.latest.checked)+' · UTC+8';
  $('historyText').textContent=recentNote();
