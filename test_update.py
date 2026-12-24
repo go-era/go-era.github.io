@@ -12,10 +12,28 @@ class Checks(unittest.TestCase):
 
     def test_calendar(self):
         self.assertEqual(starts(date(2026,12,23)),(ANCHOR,date(2023,12,24)))
-        self.assertEqual(starts(date(2029,12,23)),(ANCHOR,date(2026,12,24)))
+        self.assertEqual(starts(date(2029,8,26)),(date(2019,8,27),date(2026,8,27)))
+        self.assertEqual(starts(date(2029,8,27)),(date(2019,8,28),date(2026,8,28)))
+        self.assertEqual(starts(date(2029,12,23)),(date(2019,12,24),date(2026,12,24)))
         self.assertEqual(starts(date(2029,12,24)),(date(2019,12,25),date(2026,12,25)))
         self.assertEqual(starts(date(2032,2,29)),(date(2022,3,1),date(2029,3,1)))
         self.assertEqual(starts(date(2030,12,31)),(date(2021,1,1),date(2028,1,1)))
+
+    def test_launch_edition(self):
+        frame=self.store['origin']
+        info=frame['info']
+        self.assertEqual((info['begin'],info['end'],info['recent']),
+                         ('2019-08-27','2026-12-23','2023-12-24'))
+        people,duels,names=json.loads(gzip.decompress(base64.b64decode(frame['data'])))
+        self.assertEqual({p[2] for p in people},set(names))
+        dates=[d for _,_,gs in duels for d,_ in gs]
+        self.assertEqual(min(dates),190827)
+        self.assertEqual(sum(d<191224 for d in dates),807)
+        self.assertEqual(len(dates),17963)
+        pairs=[(i,j) for i,j,_ in duels]
+        self.assertEqual(len(pairs),len(set(pairs)))
+        bounds=[date.fromisoformat(info[k]) for k in ('begin','end','recent')]
+        self.assertEqual(audit(people,duels,bounds,duels),(17963,89,4278))
 
     def test_first_of_month(self):
         a=copy.deepcopy(self.store)
@@ -47,6 +65,8 @@ class Checks(unittest.TestCase):
 
     def test_data(self):
         s=self.store['latest']
+        self.assertEqual(starts(date.fromisoformat(s['end'])),
+                         (date.fromisoformat(s['begin']),date.fromisoformat(s['recent'])))
         stats=audit(self.people,self.games,[date.fromisoformat(s[k]) for k in ('begin','end','recent')],self.games)
         self.assertGreater(stats[0],10000)
         self.assertGreaterEqual(stats[1],50)

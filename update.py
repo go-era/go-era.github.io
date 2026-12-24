@@ -12,7 +12,7 @@ from sync_names import block, encoded, build_catalog, load_sources, LANGUAGES, I
 
 HERE = Path(__file__).resolve().parent
 TAIPEI = timezone(timedelta(hours=8))
-ANCHOR = date(2019,12,24)
+ANCHOR = date(2019,8,27)
 CLUBS = {'cn','kr','tw','nihon','kansai'}
 def check(ok, err):
     if not ok:
@@ -185,7 +185,7 @@ def refresh(text, folder, now, overrides=None, repo=None):
     people=[[names[p[2]][0],*p[1:]] for p in name_rows]
     duels=matches(folder,rank,begin,end)
     metrics=audit(people,duels,(begin,end,recent),old_duels)
-    changed=(prev['end']!=end.isoformat() or previous!=people or old_duels!=duels or
+    changed=(prev['begin']!=begin.isoformat() or prev['end']!=end.isoformat() or previous!=people or old_duels!=duels or
              any(old_names.get(p[2])!=names[p[2]] for p in people))
     if end.isoformat()==prev['end']:
         current={p[2]:i for i,p in enumerate(people,1)}
