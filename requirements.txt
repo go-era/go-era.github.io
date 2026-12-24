@@ -1,0 +1,2 @@
+lxml>=5.3,<8
+opencc-python-reimplemented==0.1.7
