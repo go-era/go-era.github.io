@@ -74,4 +74,51 @@ class Checks(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit(self.people,[],[date.fromisoformat(s[k]) for k in ('begin','end','recent')],self.games)
 
+    def test_top_three_follow_players_by_id(self):
+        past={date(1999,1,1):['retired','current','outside']}
+        seen={}
+        one=[('future',),('current',),('third',)]+[(str(i),) for i in range(97)]
+        remember_top3(seen,date(2027,4,5),one)
+        db=seen['observedTop3']
+        self.assertEqual(set(eligible_legends(past,db,one,date(2027,4,5))),{'retired','outside'})
+        two=one[1:]+[('new',),('future',)]
+        self.assertEqual(eligible_legends(past,db,two,date(2027,4,6))['future'],[1,'2027-04-05',False])
+        self.assertNotIn('future',eligible_legends(past,db,two,date(2027,4,4)))
+        self.assertIn('future',eligible_legends(past,db,two[:100],date(2027,4,7)))
+        self.assertNotIn('future',eligible_legends(past,db,one,date(2027,4,8)))
+
+    def test_legends_and_archives(self):
+        live=self.store['latest']
+        people=self.people
+        today={p[2] for p in people[:100]}
+        keys={row['id'] for row in live['legends']}
+        self.assertFalse(keys & today)
+        self.assertEqual(len(keys),len(live['legends']))
+        self.assertTrue({p[2] for p in people[:3]} <= self.store['observedTop3'].keys())
+        self.assertTrue(self.store['observedTop3'].keys()-today <= keys)
+        for row in live['legends']:
+            pos=row['world']
+            self.assertTrue(pos is None or pos>100)
+            self.assertEqual(pos is None,row['elo'] is None)
+            if pos and pos<=300:
+                self.assertEqual(people[pos-1][2],row['id'])
+            peak,when,_=row['evidence']
+            self.assertIn(peak,[1,2,3])
+            self.assertLessEqual(when,live['end'])
+            self.assertEqual(len(row['names']),6)
+            self.assertLessEqual(sum(len(g) for j,g in row['pairs']),row['total'])
+            self.assertEqual(len(row['pairs']),len(set(j for j,g in row['pairs'])))
+            lo,hi=[int(live[k][2:].replace('-','')) for k in ['begin','end']]
+            for j,g in row['pairs']:
+                self.assertTrue(1<=j<=300 and people[j-1][2]!=row['id'])
+                self.assertTrue(g and all(lo<=d<=hi and v in range(4) for d,v in g))
+        start={p['id']:p for p in self.store['origin']['info']['legends']}
+        self.assertEqual(len(start),13)
+        for k in ('5','193'):
+            self.assertEqual(start[k]['total'],0)
+            self.assertIsNone(start[k]['world'])
+            self.assertEqual(start[k]['pairs'],[])
+        self.assertGreater(start['98']['world'],300)
+        self.assertTrue(start['98']['pairs'])
+
 if __name__=='__main__': unittest.main()
